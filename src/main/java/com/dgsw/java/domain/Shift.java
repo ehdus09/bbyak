@@ -1,6 +1,7 @@
 package com.dgsw.java.domain;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
@@ -27,6 +28,7 @@ public class Shift {
     @Column(nullable = false)
     private ShiftStatus status;
 
+    @CreationTimestamp
     @Column(nullable = false)
     private LocalDateTime createAt;
 }
