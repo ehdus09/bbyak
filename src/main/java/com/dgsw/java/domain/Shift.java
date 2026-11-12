@@ -1,4 +1,32 @@
 package com.dgsw.java.domain;
 
+import jakarta.persistence.*;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "shift")
 public class Shift {
+    @Id
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id")
+    private User userId;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "room_id")
+    private Room roomId;
+
+    @Column(nullable = false)
+    private String reason;
+
+    @Column(nullable = false)
+    private CheckPoint checkPoint;
+
+    @Column(nullable = false)
+    private ShiftStatus status;
+
+    @Column(nullable = false)
+    private LocalDateTime createAt;
 }

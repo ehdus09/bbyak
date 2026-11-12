@@ -1,4 +1,30 @@
 package com.dgsw.java.domain;
 
+import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Table(name = "users")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class User {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(unique = true)
+    private int grade;
+
+    @Column(name = "class_name", unique = true)
+    private int classNum;
+
+    @Column(unique = true)
+    private int number;
+
+    @Column(nullable = false)
+    private Role role;
+
 }
