@@ -17,7 +17,7 @@ public class Approval {
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "shift_id", unique = true)
-    private Long shiftId;
+    private Shift shiftId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "approver_id")
