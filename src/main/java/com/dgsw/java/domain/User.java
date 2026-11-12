@@ -1,5 +1,6 @@
 package com.dgsw.java.domain;
 
+import com.dgsw.java.domain.enums.Role;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

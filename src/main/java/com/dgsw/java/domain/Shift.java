@@ -1,5 +1,7 @@
 package com.dgsw.java.domain;
 
+import com.dgsw.java.domain.enums.CheckPoint;
+import com.dgsw.java.domain.enums.ShiftStatus;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 
