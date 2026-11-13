@@ -4,15 +4,13 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.CreationTimestamp;
 
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "approvals")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
-public class Approval {
+public class Approval extends BaseTimeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -25,9 +23,6 @@ public class Approval {
     @JoinColumn(name = "approver_id", nullable = false)
     private User approver;
 
-    @CreationTimestamp
-    @Column(updatable = false)
-    private LocalDateTime createAt;
 
     private Approval(Shift shift, User approver) {
         this.shift = shift;

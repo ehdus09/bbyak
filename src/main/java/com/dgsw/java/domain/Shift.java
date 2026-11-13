@@ -6,15 +6,12 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.CreationTimestamp;
-
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "shifts")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
-public class Shift {
+public class Shift extends BaseTimeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -37,10 +34,6 @@ public class Shift {
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private ShiftStatus status;
-
-    @CreationTimestamp
-    @Column(nullable = false)
-    private LocalDateTime createAt;
 
     private Shift(User user, Room room, String reason, CheckPoint checkPoint, ShiftStatus status) {
         this.user = user;
