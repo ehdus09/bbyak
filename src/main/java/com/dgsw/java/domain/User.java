@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 
 @Entity
 @Table(name = "users")
@@ -39,7 +40,7 @@ public class User {
         this.role = role;
     }
 
-    public static User create(String name, int grade, int classNum, int number, Role role) {
+    public static User create(@NonNull String name, int grade, int classNum, int number, @NonNull Role role) {
         return new User(name, grade, classNum, number, role);
     }
 }

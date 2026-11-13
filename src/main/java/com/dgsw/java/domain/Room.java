@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 
 @Entity
 @Table(name = "rooms")
@@ -25,7 +26,7 @@ public class Room {
         this.inUse = inUse;
     }
 
-    public static Room create(String name) {
+    public static Room create(@NonNull String name) {
         return new Room(name, false);
     }
 }

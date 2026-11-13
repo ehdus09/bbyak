@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 
 
 @Entity
@@ -29,7 +30,7 @@ public class Approval extends BaseTimeEntity {
         this.approver = approver;
     }
 
-    public static Approval create(Shift shift, User approver) {
+    public static Approval create(@NonNull Shift shift,@NonNull User approver) {
         return new Approval(shift, approver);
     }
 }

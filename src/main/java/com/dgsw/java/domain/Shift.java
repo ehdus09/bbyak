@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 
 @Entity
 @Table(name = "shifts")
@@ -43,7 +44,12 @@ public class Shift extends BaseTimeEntity {
         this.status = status;
     }
 
-    public static Shift create(User user, Room room, String reason, CheckPoint checkPoint) {
+    public static Shift create(
+            @NonNull User user,
+            @NonNull Room room,
+            @NonNull String reason,
+            @NonNull CheckPoint checkPoint
+    ) {
         return new Shift(user, room, reason, checkPoint, ShiftStatus.PENDING);
     }
 }
