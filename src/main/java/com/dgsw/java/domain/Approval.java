@@ -8,7 +8,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "Approval")
+@Table(name = "Approvals")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Approval {
     @Id

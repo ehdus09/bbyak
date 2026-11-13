@@ -16,13 +16,13 @@ public class User {
     @Column(nullable = false)
     private String name;
 
-    @Column(unique = true)
+    @Column(nullable = false)
     private int grade;
 
-    @Column(name = "class_name", unique = true)
+    @Column(name = "class_name", nullable = false)
     private int classNum;
 
-    @Column(unique = true)
+    @Column(nullable = false)
     private int number;
 
     @Column(nullable = false)

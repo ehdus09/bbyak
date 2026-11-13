@@ -2,11 +2,13 @@ package com.dgsw.java.domain;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "room")
+@Table(name = "rooms")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter
 public class Room {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
