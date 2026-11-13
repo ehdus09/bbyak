@@ -26,6 +26,7 @@ public class User {
     private int number;
 
     @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
     private Role role;
 
 }

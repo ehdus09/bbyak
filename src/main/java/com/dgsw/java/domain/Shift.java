@@ -3,6 +3,8 @@ package com.dgsw.java.domain;
 import com.dgsw.java.domain.enums.CheckPoint;
 import com.dgsw.java.domain.enums.ShiftStatus;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
@@ -25,9 +27,11 @@ public class Shift {
     private String reason;
 
     @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
     private CheckPoint checkPoint;
 
     @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
     private ShiftStatus status;
 
     @CreationTimestamp
