@@ -10,9 +10,11 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "shift")
+@Table(name = "shifts")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Shift {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
