@@ -2,6 +2,7 @@ package com.dgsw.java.domain;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -10,6 +11,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "Approvals")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter
 public class Approval {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -26,4 +28,13 @@ public class Approval {
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createAt;
+
+    private Approval(Shift shiftId, User approver) {
+        this.shiftId = shiftId;
+        this.approver = approver;
+    }
+
+    public static Approval create(Shift shiftId, User approver) {
+        return new Approval(shiftId, approver);
+    }
 }

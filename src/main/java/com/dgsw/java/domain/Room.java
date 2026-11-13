@@ -20,4 +20,12 @@ public class Room {
     @Column(name = "in_use", nullable = false)
     private boolean inUse = false;
 
+    private Room(String name, boolean inUse) {
+        this.name = name;
+        this.inUse = inUse;
+    }
+
+    public static Room create(String name) {
+        return new Room(name, false);
+    }
 }

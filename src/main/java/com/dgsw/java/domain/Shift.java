@@ -4,6 +4,7 @@ import com.dgsw.java.domain.enums.CheckPoint;
 import com.dgsw.java.domain.enums.ShiftStatus;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -12,6 +13,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "shifts")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter
 public class Shift {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -39,4 +41,16 @@ public class Shift {
     @CreationTimestamp
     @Column(nullable = false)
     private LocalDateTime createAt;
+
+    private Shift(User userId, Room roomId, String reason, CheckPoint checkPoint, ShiftStatus status) {
+        this.userId = userId;
+        this.roomId = roomId;
+        this.reason = reason;
+        this.checkPoint = checkPoint;
+        this.status = status;
+    }
+
+    public static Shift create(User userId, Room roomId, String reason, CheckPoint checkPoint) {
+        return new Shift(userId, roomId, reason, checkPoint, ShiftStatus.PENDING);
+    }
 }

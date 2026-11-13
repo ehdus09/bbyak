@@ -3,11 +3,13 @@ package com.dgsw.java.domain;
 import com.dgsw.java.domain.enums.Role;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "users")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,4 +31,15 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Role role;
 
+    private User(String name, int grade, int classNum, int number, Role role) {
+        this.name = name;
+        this.grade = grade;
+        this.classNum = classNum;
+        this.number = number;
+        this.role = role;
+    }
+
+    public static User create(String name, int grade, int classNum, int number, Role role) {
+        return new User(name, grade, classNum, number, role);
+    }
 }
