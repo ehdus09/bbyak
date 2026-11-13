@@ -19,7 +19,7 @@ public class Approval {
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "shift_id", unique = true)
-    private Shift shiftId;
+    private Shift shift;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "approver_id")
@@ -29,12 +29,12 @@ public class Approval {
     @Column(updatable = false)
     private LocalDateTime createAt;
 
-    private Approval(Shift shiftId, User approver) {
-        this.shiftId = shiftId;
+    private Approval(Shift shift, User approver) {
+        this.shift = shift;
         this.approver = approver;
     }
 
-    public static Approval create(Shift shiftId, User approver) {
-        return new Approval(shiftId, approver);
+    public static Approval create(Shift shift, User approver) {
+        return new Approval(shift, approver);
     }
 }

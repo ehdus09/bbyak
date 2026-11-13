@@ -21,11 +21,11 @@ public class Shift {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id")
-    private User userId;
+    private User user;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "room_id")
-    private Room roomId;
+    private Room room;
 
     @Column(nullable = false)
     private String reason;
@@ -42,15 +42,15 @@ public class Shift {
     @Column(nullable = false)
     private LocalDateTime createAt;
 
-    private Shift(User userId, Room roomId, String reason, CheckPoint checkPoint, ShiftStatus status) {
-        this.userId = userId;
-        this.roomId = roomId;
+    private Shift(User user, Room room, String reason, CheckPoint checkPoint, ShiftStatus status) {
+        this.user = user;
+        this.room = room;
         this.reason = reason;
         this.checkPoint = checkPoint;
         this.status = status;
     }
 
-    public static Shift create(User userId, Room roomId, String reason, CheckPoint checkPoint) {
-        return new Shift(userId, roomId, reason, checkPoint, ShiftStatus.PENDING);
+    public static Shift create(User user, Room room, String reason, CheckPoint checkPoint) {
+        return new Shift(user, room, reason, checkPoint, ShiftStatus.PENDING);
     }
 }
