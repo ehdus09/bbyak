@@ -9,7 +9,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "Approvals")
+@Table(name = "approvals")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
 public class Approval {
@@ -18,11 +18,11 @@ public class Approval {
     private Long id;
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "shift_id", unique = true)
+    @JoinColumn(name = "shift_id", unique = true, nullable = false)
     private Shift shift;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "approver_id")
+    @JoinColumn(name = "approver_id", nullable = false)
     private User approver;
 
     @CreationTimestamp
