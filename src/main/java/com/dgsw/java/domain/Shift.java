@@ -8,6 +8,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 @Entity
 @Table(name = "shifts")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -36,6 +41,14 @@ public class Shift extends BaseTimeEntity {
     @Enumerated(EnumType.STRING)
     private ShiftStatus status;
 
+    @Getter(AccessLevel.NONE)
+    @OneToMany(
+            mappedBy = "shift",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<ShiftParticipant> participants = new   ArrayList<>();
+
     private Shift(User user, Room room, String reason, CheckPoint checkPoint, ShiftStatus status) {
         this.user = user;
         this.room = room;
@@ -50,6 +63,46 @@ public class Shift extends BaseTimeEntity {
             @NonNull String reason,
             @NonNull CheckPoint checkPoint
     ) {
-        return new Shift(user, room, reason, checkPoint, ShiftStatus.PENDING);
+
+        Shift shift = new Shift(user, room, reason, checkPoint, ShiftStatus.PENDING);
+        shift.participants.add(ShiftParticipant.create(shift, user));
+        return shift;
+    }
+
+    public List<ShiftParticipant> getParticipants() {
+        return List.copyOf(participants);
+    }
+
+    public void update(
+            @NonNull Room room,
+            @NonNull String reason,
+            @NonNull CheckPoint checkPoint,
+            @NonNull List<User> users
+    ) {
+        this.room = room;
+        this.reason = reason;
+        this.checkPoint = checkPoint;
+
+        replaceParticipants(users);
+    }
+
+    private void replaceParticipants(List<User> users) {
+        Set<Long> requestedIds = users.stream()
+                .map(User::getId)
+                .collect(Collectors.toSet());
+
+        participants.removeIf(
+                participant -> !requestedIds.contains(participant.getUser().getId())
+        );
+
+        Set<Long> existingIds = participants.stream()
+                .map(participant -> participant.getUser().getId())
+                .collect(Collectors.toSet());
+
+        for (User participant : users) {
+            if (existingIds.add(participant.getId())) {
+                participants.add(ShiftParticipant.create(this, participant));
+            }
+        }
     }
 }
