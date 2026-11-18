@@ -1,10 +1,8 @@
 package com.dgsw.java.controller;
 
 import com.dgsw.java.dto.request.ShiftUpdateRequest;
-import com.dgsw.java.dto.response.RoomMoveResponse;
 import com.dgsw.java.dto.response.ShiftResponse;
 import com.dgsw.java.exception.BusinessException;
-import com.dgsw.java.service.RoomMoveService;
 import com.dgsw.java.service.ShiftService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -14,15 +12,14 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/room-moves")
+@RequestMapping("/api/v1/shifts")
 @RequiredArgsConstructor
-public class RoomMoveController {
-    private final RoomMoveService roomMoveService;
+public class ShiftController {
     private final ShiftService shiftService;
 
-    @GetMapping("/get-all-room-moves")
-    public ResponseEntity<List<RoomMoveResponse>> getAllRoomMoves() {
-        return ResponseEntity.ok(roomMoveService.getAllRoomMoves());
+    @GetMapping
+    public ResponseEntity<List<ShiftResponse>> getAllShifts() {
+        return ResponseEntity.ok(shiftService.getAllShifts());
     }
 
     @PutMapping("/{id}")
