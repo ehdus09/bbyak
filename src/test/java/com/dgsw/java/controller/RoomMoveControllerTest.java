@@ -2,6 +2,7 @@ package com.dgsw.java.controller;
 
 import com.dgsw.java.dto.response.RoomMoveResponse;
 import com.dgsw.java.service.RoomMoveService;
+import com.dgsw.java.service.ShiftService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -24,6 +25,9 @@ class RoomMoveControllerTest {
     @MockitoBean
     private RoomMoveService roomMoveService;
 
+    @MockitoBean
+    private ShiftService shiftService;
+
     @Test
     void getAllRoomMoves() throws Exception {
         List<RoomMoveResponse> response = List.of(
@@ -40,7 +44,7 @@ class RoomMoveControllerTest {
         );
         given(roomMoveService.getAllRoomMoves()).willReturn(response);
 
-        mockMvc.perform(get("/get-all-room-moves"))
+        mockMvc.perform(get("/api/v1/room-moves/get-all-room-moves"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].name").value("교실"))
