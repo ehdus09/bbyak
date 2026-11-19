@@ -9,11 +9,18 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/student/shifts")
 @RequiredArgsConstructor
 public class StudentShiftController {
     private final ShiftService shiftService;
+
+    @GetMapping
+    public ResponseEntity<List<ShiftResponse>> getAllShifts() {
+        return ResponseEntity.ok(shiftService.getAllShifts());
+    }
 
     @PutMapping("/{id}")
     public ResponseEntity<ShiftResponse> update(@PathVariable("id") Long id, @RequestBody ShiftUpdateRequest request) {
