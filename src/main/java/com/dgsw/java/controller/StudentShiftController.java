@@ -10,9 +10,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1/room-moves")
+@RequestMapping("/api/student/shifts")
 @RequiredArgsConstructor
-public class RoomMoveController {
+public class StudentShiftController {
     private final ShiftService shiftService;
 
     @PutMapping("/{id}")

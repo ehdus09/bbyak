@@ -1,14 +1,17 @@
 package com.dgsw.java.service.impl;
 
+import com.dgsw.java.domain.Approval;
 import com.dgsw.java.domain.Room;
 import com.dgsw.java.domain.Shift;
 import com.dgsw.java.domain.User;
 import com.dgsw.java.domain.enums.Role;
 import com.dgsw.java.domain.enums.ShiftStatus;
 import com.dgsw.java.dto.request.ShiftUpdateRequest;
+import com.dgsw.java.dto.response.ShiftDetailResponse;
 import com.dgsw.java.dto.response.ShiftResponse;
 import com.dgsw.java.dto.response.StudentResponse;
 import com.dgsw.java.exception.BusinessException;
+import com.dgsw.java.repository.ApprovalRepository;
 import com.dgsw.java.repository.RoomRepository;
 import com.dgsw.java.repository.ShiftRepository;
 import com.dgsw.java.repository.UserRepository;
@@ -29,6 +32,47 @@ public class ShiftServiceImpl implements ShiftService {
     private final ShiftRepository shiftRepository;
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
+    private final ApprovalRepository approvalRepository;
+
+    @Override
+    @Transactional(readOnly = true)
+    public ShiftDetailResponse getDetail(Long id) {
+        if (id == null || id <= 0) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "INVALID_INPUT", "입력값이 올바르지 않습니다.");
+        }
+
+        Shift shift = shiftRepository.findById(id)
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "SHIFT_NOT_FOUND", "실이동 신청을 찾을 수 없습니다."));
+
+        List<StudentResponse> participants = shift.getParticipants().stream()
+                .map(participant -> participant.getUser())
+                .sorted(Comparator.comparing(User::getId))
+                .map(this::toStudentResponse)
+                .toList();
+
+        ShiftDetailResponse.ShiftDetailResponseBuilder response = ShiftDetailResponse.builder()
+                .id(shift.getId())
+                .applicant(toStudentResponse(shift.getUser()))
+                .roomId(shift.getRoom().getId())
+                .roomName(shift.getRoom().getName())
+                .reason(shift.getReason())
+                .checkPoint(shift.getCheckPoint())
+                .status(shift.getStatus())
+                .participants(participants)
+                .createdAt(shift.getCreatedAt())
+                .updatedAt(shift.getUpdatedAt());
+
+        if (shift.getStatus() == ShiftStatus.APPROVED) {
+            Approval approval = approvalRepository.findByShift_Id(id)
+                    .orElseThrow(() -> new BusinessException(HttpStatus.INTERNAL_SERVER_ERROR, "APPROVAL_DATA_INCONSISTENT", "승인 정보를 확인할 수 없습니다."));
+
+            response.approverId(approval.getApprover().getId())
+                    .approverName(approval.getApprover().getName())
+                    .approvedAt(approval.getCreatedAt());
+        }
+
+        return response.build();
+    }
 
     @Override
     @Transactional
@@ -52,9 +96,7 @@ public class ShiftServiceImpl implements ShiftService {
         }
 
         Set<Long> participantIds = new LinkedHashSet<>(request.getParticipantIds());
-
         participantIds.add(shift.getUser().getId());
-
         List<User> participants = userRepository.findByIdIn(participantIds);
 
         if (participants.size() != participantIds.size()) {
@@ -68,9 +110,7 @@ public class ShiftServiceImpl implements ShiftService {
         }
 
         shift.update(room, request.getReason().trim(), request.getCheckPoint(), participants);
-
         shiftRepository.flush();
-
         return toResponse(shift);
     }
 
