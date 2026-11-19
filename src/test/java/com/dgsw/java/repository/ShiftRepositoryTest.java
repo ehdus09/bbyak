@@ -32,7 +32,7 @@ class ShiftRepositoryTest {
     void getAllShifts() {
         User user = userRepository.save(User.create("홍길동", 1, 1, 1, Role.STUDENT));
         Room room = roomRepository.save(Room.create("교실"));
-        shiftRepository.save(Shift.create(user, room, "수업", CheckPoint.AFTERNOON));
+        shiftRepository.save(Shift.create(user, room, "수업", CheckPoint.AFTERNOON, List.of()));
 
         List<Shift> shifts = shiftRepository.findAll();
 
