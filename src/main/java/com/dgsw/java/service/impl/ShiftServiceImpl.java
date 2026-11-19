@@ -71,8 +71,9 @@ public class ShiftServiceImpl implements ShiftService {
         }
 
         Set<Long> participantIds = new LinkedHashSet<>(request.getParticipantIds());
-        participantIds.add(shift.getUser().getId());
-        List<User> participants = userRepository.findByIdIn(participantIds);
+        User applicant = shift.getUser();
+        participantIds.remove(applicant.getId());
+        List<User> participants = participantIds.isEmpty() ? List.of() : userRepository.findByIdIn(participantIds);
 
         if (participants.size() != participantIds.size()) {
             throw new StudentNotFoundException();
@@ -80,7 +81,7 @@ public class ShiftServiceImpl implements ShiftService {
 
         boolean includesNonStudent = participants.stream().anyMatch(user -> user.getRole() != Role.STUDENT);
 
-        if (includesNonStudent) {
+        if (applicant.getRole() != Role.STUDENT || includesNonStudent) {
             throw new ParticipantNotStudentException();
         }
 

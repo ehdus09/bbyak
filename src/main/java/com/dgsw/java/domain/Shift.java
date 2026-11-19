@@ -57,15 +57,10 @@ public class Shift extends BaseTimeEntity {
         this.status = status;
     }
 
-    public static Shift create(
-            @NonNull User user,
-            @NonNull Room room,
-            @NonNull String reason,
-            @NonNull CheckPoint checkPoint
-    ) {
-
+    public static Shift create(@NonNull User user, @NonNull Room room, @NonNull String reason,
+                               @NonNull CheckPoint checkPoint, @NonNull List<User> participants) {
         Shift shift = new Shift(user, room, reason, checkPoint, ShiftStatus.PENDING);
-        shift.participants.add(ShiftParticipant.create(shift, user));
+        shift.replaceParticipants(participants);
         return shift;
     }
 
@@ -87,7 +82,9 @@ public class Shift extends BaseTimeEntity {
     }
 
     private void replaceParticipants(List<User> users) {
-        Set<Long> requestedIds = users.stream()
+        List<User> members = new ArrayList<>(users);
+        members.addFirst(user);
+        Set<Long> requestedIds = members.stream()
                 .map(User::getId)
                 .collect(Collectors.toSet());
 
@@ -99,7 +96,7 @@ public class Shift extends BaseTimeEntity {
                 .map(participant -> participant.getUser().getId())
                 .collect(Collectors.toSet());
 
-        for (User participant : users) {
+        for (User participant : members) {
             if (existingIds.add(participant.getId())) {
                 participants.add(ShiftParticipant.create(this, participant));
             }
