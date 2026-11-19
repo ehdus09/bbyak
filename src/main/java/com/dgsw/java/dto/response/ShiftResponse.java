@@ -1,5 +1,6 @@
 package com.dgsw.java.dto.response;
 
+import com.dgsw.java.domain.Shift;
 import com.dgsw.java.domain.enums.CheckPoint;
 import com.dgsw.java.domain.enums.ShiftStatus;
 import lombok.Builder;
@@ -21,4 +22,19 @@ public class ShiftResponse {
     private List<StudentResponse> participants;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+
+    public static ShiftResponse from(Shift shift) {
+        return ShiftResponse.builder()
+                .id(shift.getId())
+                .applicant(StudentResponse.from(shift.getUser()))
+                .roomId(shift.getRoom().getId())
+                .roomName(shift.getRoom().getName())
+                .reason(shift.getReason())
+                .checkPoint(shift.getCheckPoint())
+                .status(shift.getStatus())
+                .participants(StudentResponse.fromParticipants(shift.getParticipants()))
+                .createdAt(shift.getCreatedAt())
+                .updatedAt(shift.getUpdatedAt())
+                .build();
+    }
 }
