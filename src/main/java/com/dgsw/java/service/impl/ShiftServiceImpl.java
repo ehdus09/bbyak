@@ -31,6 +31,12 @@ public class ShiftServiceImpl implements ShiftService {
     private final UserRepository userRepository;
 
     @Override
+    @Transactional(readOnly = true)
+    public List<ShiftResponse> getAllShifts() {
+        return shiftRepository.findAll().stream().map(this::toResponse).toList();
+    }
+
+    @Override
     @Transactional
     public ShiftResponse update(Long id, ShiftUpdateRequest request) {
         if (id == null || id <= 0) {
