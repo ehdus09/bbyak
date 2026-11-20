@@ -6,6 +6,7 @@ import com.dgsw.java.dto.response.ShiftResponse;
 import com.dgsw.java.service.ShiftService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,7 +26,7 @@ public class StudentShiftController {
 
     @PostMapping
     public ResponseEntity<ShiftResponse> create(@Valid @RequestBody ShiftCreateRequest request) {
-        return ResponseEntity.ok(shiftService.create(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(shiftService.create(request));
     }
 
     @PutMapping("/{id}")
