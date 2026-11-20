@@ -33,4 +33,8 @@ public class Room {
     public void markAvailable() {
         this.inUse = false;
     }
+
+    public void markInUse() {
+        this.inUse = true;
+    }
 }

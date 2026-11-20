@@ -9,15 +9,7 @@ import com.dgsw.java.domain.enums.ShiftStatus;
 import com.dgsw.java.dto.request.ShiftUpdateRequest;
 import com.dgsw.java.dto.response.ShiftDetailResponse;
 import com.dgsw.java.dto.response.ShiftResponse;
-import com.dgsw.java.exception.ApprovalDataInconsistentException;
-import com.dgsw.java.exception.InvalidInputException;
-import com.dgsw.java.exception.ParticipantNotStudentException;
-import com.dgsw.java.exception.RoomInUseException;
-import com.dgsw.java.exception.RoomNotFoundException;
-import com.dgsw.java.exception.ShiftNotApprovedException;
-import com.dgsw.java.exception.ShiftNotFoundException;
-import com.dgsw.java.exception.ShiftNotPendingException;
-import com.dgsw.java.exception.StudentNotFoundException;
+import com.dgsw.java.exception.*;
 import com.dgsw.java.repository.ApprovalRepository;
 import com.dgsw.java.repository.RoomRepository;
 import com.dgsw.java.repository.ShiftRepository;
@@ -111,5 +103,34 @@ public class ShiftServiceImpl implements ShiftService {
         shift.cancelApproval();
         approvalRepository.delete(approval);
         shift.getRoom().markAvailable();
+    }
+
+    @Override
+    @Transactional
+    public void approve(Long id, Long approverId) {
+        Shift shift = getShift(id);
+
+        if (shift.getStatus() != ShiftStatus.PENDING) {
+            throw new ShiftNotPendingException();
+        }
+
+        if (approverId == null || approverId <= 0) {
+            throw new InvalidInputException();
+        }
+
+        User approver = userRepository.findById(approverId)
+                .orElseThrow(() -> new InvalidInputException("승인자를 찾을 수 없습니다."));
+
+        if (approver.getRole() != Role.TEACHER) {
+            throw new InvalidInputException("선생님만 실이동 신청을 승인할 수 있습니다.");
+        }
+
+        if (shift.getRoom().isInUse()) {
+            throw new RoomInUseException();
+        }
+
+        shift.approve();
+        shift.getRoom().markInUse();
+        approvalRepository.save(Approval.create(shift, approver));
     }
 }

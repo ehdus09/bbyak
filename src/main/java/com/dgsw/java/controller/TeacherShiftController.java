@@ -1,14 +1,11 @@
 package com.dgsw.java.controller;
 
+import com.dgsw.java.dto.request.ShiftApprovalRequest;
 import com.dgsw.java.dto.response.ShiftDetailResponse;
 import com.dgsw.java.service.ShiftService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/teacher/shifts")
@@ -24,6 +21,15 @@ public class TeacherShiftController {
     @DeleteMapping("/{id}/approval")
     public ResponseEntity<Void> cancelApproval(@PathVariable("id") Long id) {
         shiftService.cancelApproval(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/approval")
+    public ResponseEntity<Void> approve(
+            @PathVariable("id") Long id,
+            @RequestBody ShiftApprovalRequest request
+    ) {
+        shiftService.approve(id, request.getApproverId());
         return ResponseEntity.noContent().build();
     }
 }
