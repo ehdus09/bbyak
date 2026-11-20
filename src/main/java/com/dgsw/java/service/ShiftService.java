@@ -10,4 +10,5 @@ public interface ShiftService {
     ShiftDetailResponse getDetail(Long id);
     List<ShiftResponse> getAllShifts();
     ShiftResponse update(Long id, ShiftUpdateRequest request);
+    void cancelApproval(Long id);
 }
