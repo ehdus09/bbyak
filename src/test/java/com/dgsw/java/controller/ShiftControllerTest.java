@@ -17,7 +17,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(StudentShiftController.class)
+@WebMvcTest(TeacherShiftController.class)
 class ShiftControllerTest {
 
     @Autowired
@@ -40,7 +40,7 @@ class ShiftControllerTest {
         );
         given(shiftService.getAllShifts()).willReturn(response);
 
-        mockMvc.perform(get("/api/student/shifts"))
+        mockMvc.perform(get("/api/teacher/shifts"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].roomId").value(1))

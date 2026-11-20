@@ -19,4 +19,7 @@ public interface ShiftRepository extends JpaRepository<Shift, Long> {
             order by shift.createdAt desc, shift.id desc
             """)
     List<Shift> findAllForExport(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
+
+    @EntityGraph(attributePaths = {"user", "room", "participants.user"})
+    List<Shift> findAllByUser_IdOrderByCreatedAtDesc(Long userId);
 }
