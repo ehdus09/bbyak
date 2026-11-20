@@ -42,7 +42,8 @@ public class ShiftServiceImpl implements ShiftService {
 
     @Override
     public ShiftDetailResponse getDetail(Long id) {
-        Shift shift = getShift(id);
+        validateShiftId(id);
+        Shift shift = shiftRepository.findById(id).orElseThrow(ShiftNotFoundException::new);
         Approval approval = null;
 
         if (shift.getStatus() == ShiftStatus.APPROVED) {
@@ -123,11 +124,7 @@ public class ShiftServiceImpl implements ShiftService {
     @Override
     @Transactional
     public ShiftResponse update(Long id, ShiftUpdateRequest request) {
-        Shift shift = getShift(id);
-
-        if (shift.getStatus() != ShiftStatus.PENDING) {
-            throw new ShiftNotPendingException();
-        }
+        Shift shift = getPendingShiftForUpdate(id);
 
         Room room = roomRepository.findById(request.getRoomId()).orElseThrow(RoomNotFoundException::new);
 
@@ -155,17 +152,29 @@ public class ShiftServiceImpl implements ShiftService {
         return ShiftResponse.from(shift);
     }
 
-    private Shift getShift(Long id) {
+    private void validateShiftId(Long id) {
         if (id == null || id <= 0) {
             throw new InvalidInputException();
         }
-        return shiftRepository.findById(id).orElseThrow(ShiftNotFoundException::new);
+    }
+
+    private Shift getShiftForUpdate(Long id) {
+        validateShiftId(id);
+        return shiftRepository.findByIdForUpdate(id).orElseThrow(ShiftNotFoundException::new);
+    }
+
+    private Shift getPendingShiftForUpdate(Long id) {
+        Shift shift = getShiftForUpdate(id);
+        if (shift.getStatus() != ShiftStatus.PENDING) {
+            throw new ShiftNotPendingException();
+        }
+        return shift;
     }
 
     @Override
     @Transactional
     public void delete(Long id, Long userId) {
-        Shift shift = getShift(id);
+        Shift shift = getShiftForUpdate(id);
         if (!Objects.equals(shift.getUser().getId(), userId)) {
             throw new InvalidDeleteRequestException();
         }
@@ -179,7 +188,7 @@ public class ShiftServiceImpl implements ShiftService {
     @Override
     @Transactional
     public void cancelApproval(Long id) {
-        Shift shift = getShift(id);
+        Shift shift = getShiftForUpdate(id);
 
         if (shift.getStatus() != ShiftStatus.APPROVED) {
             throw new ShiftNotApprovedException();
@@ -194,12 +203,26 @@ public class ShiftServiceImpl implements ShiftService {
     @Override
     @Transactional
     public void approve(Long id, Long approverId) {
-        Shift shift = getShift(id);
-
-        if (shift.getStatus() != ShiftStatus.PENDING) {
-            throw new ShiftNotPendingException();
+        Shift shift = getPendingShiftForUpdate(id);
+        User approver = getTeacherApprover(approverId);
+        if (shift.getRoom().isInUse()) {
+            throw new RoomInUseException();
         }
 
+        shift.approve();
+        shift.getRoom().markInUse();
+        approvalRepository.save(Approval.create(shift, approver));
+    }
+
+    @Override
+    @Transactional
+    public void reject(Long id, Long approverId) {
+        Shift shift = getPendingShiftForUpdate(id);
+        getTeacherApprover(approverId);
+        shift.reject();
+    }
+
+    private User getTeacherApprover(Long approverId) {
         if (approverId == null || approverId <= 0) {
             throw new InvalidInputException();
         }
@@ -211,12 +234,6 @@ public class ShiftServiceImpl implements ShiftService {
             throw new ApproverNotTeacherException();
         }
 
-        if (shift.getRoom().isInUse()) {
-            throw new RoomInUseException();
-        }
-
-        shift.approve();
-        shift.getRoom().markInUse();
-        approvalRepository.save(Approval.create(shift, approver));
+        return approver;
     }
 }
