@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.Objects;
 
 @Service
 @Transactional(readOnly = true)
@@ -117,6 +118,20 @@ public class ShiftServiceImpl implements ShiftService {
             throw new InvalidInputException();
         }
         return shiftRepository.findById(id).orElseThrow(ShiftNotFoundException::new);
+    }
+
+    @Override
+    @Transactional
+    public void delete(Long id, Long userId) {
+        Shift shift = getShift(id);
+        if (!Objects.equals(shift.getUser().getId(), userId)) {
+            throw new InvalidDeleteRequestException();
+        }
+
+        if (shift.getStatus() != ShiftStatus.PENDING) {
+            throw new ShiftNotPendingException();
+        }
+        shiftRepository.delete(shift);
     }
 
     @Override

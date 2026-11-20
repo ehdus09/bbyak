@@ -27,6 +27,12 @@ public class StudentShiftController {
         return ResponseEntity.ok(shiftService.update(id, request));
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteShift(@PathVariable("id") Long id, Long userId) {
+        shiftService.delete(id, userId);
+        return ResponseEntity.noContent().build();
+    }
+
     private void validateRequest(ShiftUpdateRequest request) {
         if (request.getRoomId() == null || request.getRoomId() <= 0) {
             throw new InvalidInputException("이동할 실의 올바른 ID를 입력해주세요.");
