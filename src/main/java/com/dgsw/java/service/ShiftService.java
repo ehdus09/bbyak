@@ -1,5 +1,6 @@
 package com.dgsw.java.service;
 
+import com.dgsw.java.dto.request.ShiftCreateRequest;
 import com.dgsw.java.dto.request.ShiftUpdateRequest;
 import com.dgsw.java.dto.response.ShiftDetailResponse;
 import com.dgsw.java.dto.response.ShiftResponse;
@@ -14,7 +15,7 @@ public interface ShiftService {
     ShiftResponse update(Long id, ShiftUpdateRequest request);
     byte[] excelExport(LocalDate requestDate);
     void cancelApproval(Long id);
-
+    ShiftResponse create(ShiftCreateRequest request);
     void approve(Long id, Long approverId);
     void delete(Long id, Long userId);
 }

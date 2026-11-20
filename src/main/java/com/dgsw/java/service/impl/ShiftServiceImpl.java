@@ -6,6 +6,7 @@ import com.dgsw.java.domain.Shift;
 import com.dgsw.java.domain.User;
 import com.dgsw.java.domain.enums.Role;
 import com.dgsw.java.domain.enums.ShiftStatus;
+import com.dgsw.java.dto.request.ShiftCreateRequest;
 import com.dgsw.java.dto.request.ShiftUpdateRequest;
 import com.dgsw.java.dto.response.ShiftDetailResponse;
 import com.dgsw.java.dto.response.ShiftResponse;
@@ -89,6 +90,34 @@ public class ShiftServiceImpl implements ShiftService {
                 })
                 .toList();
         return shiftExcelExporter.write(rows);
+    }
+
+    @Override
+    @Transactional
+    public ShiftResponse create(ShiftCreateRequest request) {
+        User applicant = userRepository.findById(request.getUserId()).orElseThrow(StudentNotFoundException::new);
+        Room room = roomRepository.findById(request.getRoomId()).orElseThrow(RoomNotFoundException::new);
+
+        if (room.isInUse()) {
+            throw new RoomInUseException();
+        }
+
+        Set<Long> participantIds = new LinkedHashSet<>(request.getParticipantIds());
+        participantIds.remove(applicant.getId());
+        List<User> participants = participantIds.isEmpty() ? List.of() : userRepository.findByIdIn(participantIds);
+
+        if (participants.size() != participantIds.size()) {
+            throw new StudentNotFoundException();
+        }
+
+        boolean includesNonStudent = participants.stream().anyMatch(user -> user.getRole() != Role.STUDENT);
+
+        if (applicant.getRole() != Role.STUDENT || includesNonStudent) {
+            throw new ParticipantNotStudentException();
+        }
+
+        Shift shift = Shift.create(applicant, room, request.getReason().trim(), request.getCheckPoint(), participants);
+        return ShiftResponse.from(shiftRepository.save(shift));
     }
 
     @Override
