@@ -14,6 +14,7 @@ import com.dgsw.java.exception.InvalidInputException;
 import com.dgsw.java.exception.ParticipantNotStudentException;
 import com.dgsw.java.exception.RoomInUseException;
 import com.dgsw.java.exception.RoomNotFoundException;
+import com.dgsw.java.exception.ShiftNotApprovedException;
 import com.dgsw.java.exception.ShiftNotFoundException;
 import com.dgsw.java.exception.ShiftNotPendingException;
 import com.dgsw.java.exception.StudentNotFoundException;
@@ -124,5 +125,20 @@ public class ShiftServiceImpl implements ShiftService {
             throw new InvalidInputException();
         }
         return shiftRepository.findById(id).orElseThrow(ShiftNotFoundException::new);
+    }
+
+    @Override
+    @Transactional
+    public void cancelApproval(Long id) {
+        Shift shift = getShift(id);
+
+        if (shift.getStatus() != ShiftStatus.APPROVED) {
+            throw new ShiftNotApprovedException();
+        }
+
+        Approval approval = approvalRepository.findByShift_Id(id).orElseThrow(ApprovalDataInconsistentException::new);
+        shift.cancelApproval();
+        approvalRepository.delete(approval);
+        shift.getRoom().markAvailable();
     }
 }

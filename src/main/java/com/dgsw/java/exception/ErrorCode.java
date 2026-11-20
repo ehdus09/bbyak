@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
     INVALID_INPUT(HttpStatus.BAD_REQUEST, "입력값이 올바르지 않습니다."),
     SHIFT_NOT_FOUND(HttpStatus.NOT_FOUND, "실이동 신청을 찾을 수 없습니다."),
+    SHIFT_NOT_APPROVED(HttpStatus.CONFLICT, "승인된 실이동 신청만 승인 취소할 수 있습니다."),
     SHIFT_NOT_PENDING(HttpStatus.CONFLICT, "승인 대기 중인 실이동 신청만 수정할 수 있습니다."),
     ROOM_NOT_FOUND(HttpStatus.NOT_FOUND, "이동할 실을 찾을 수 없습니다."),
     ROOM_IN_USE(HttpStatus.CONFLICT, "현재 사용 중인 실로는 이동을 신청하거나 수정할 수 없습니다."),
