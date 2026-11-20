@@ -68,6 +68,10 @@ public class Shift extends BaseTimeEntity {
         return List.copyOf(participants);
     }
 
+    public void cancelApproval() {
+        this.status = ShiftStatus.PENDING;
+    }
+
     public void update(
             @NonNull Room room,
             @NonNull String reason,
