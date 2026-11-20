@@ -121,6 +121,13 @@ public class ShiftServiceImpl implements ShiftService {
 
     @Override
     @Transactional
+    public void delete(Long id) {
+        Shift shift = shiftRepository.findById(id).orElseThrow(StudentNotFoundException::new);
+        shiftRepository.delete(shift);
+    }
+
+    @Override
+    @Transactional
     public void cancelApproval(Long id) {
         Shift shift = getShift(id);
 
