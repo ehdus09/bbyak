@@ -119,10 +119,10 @@ public class ShiftServiceImpl implements ShiftService {
         }
 
         User approver = userRepository.findById(approverId)
-                .orElseThrow(() -> new InvalidInputException("승인자를 찾을 수 없습니다."));
+                .orElseThrow(ApproverNotFoundException::new);
 
         if (approver.getRole() != Role.TEACHER) {
-            throw new InvalidInputException("선생님만 실이동 신청을 승인할 수 있습니다.");
+            throw new ApproverNotTeacherException();
         }
 
         if (shift.getRoom().isInUse()) {
