@@ -14,14 +14,19 @@ import com.dgsw.java.repository.ApprovalRepository;
 import com.dgsw.java.repository.RoomRepository;
 import com.dgsw.java.repository.ShiftRepository;
 import com.dgsw.java.repository.UserRepository;
+import com.dgsw.java.service.ShiftExcelExporter;
 import com.dgsw.java.service.ShiftService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -31,6 +36,7 @@ public class ShiftServiceImpl implements ShiftService {
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
     private final ApprovalRepository approvalRepository;
+    private final ShiftExcelExporter shiftExcelExporter;
 
     @Override
     public ShiftDetailResponse getDetail(Long id) {
@@ -46,6 +52,29 @@ public class ShiftServiceImpl implements ShiftService {
     @Override
     public List<ShiftResponse> getAllShifts() {
         return shiftRepository.findAll().stream().map(ShiftResponse::from).toList();
+    }
+
+    @Override
+    public byte[] excelExport(LocalDate requestDate) {
+        List<Shift> shifts = shiftRepository.findAllForExport(requestDate.atStartOfDay(), requestDate.plusDays(1).atStartOfDay());
+        List<Long> approvedShiftIds = shifts.stream()
+                .filter(shift -> shift.getStatus() == ShiftStatus.APPROVED)
+                .map(Shift::getId)
+                .toList();
+        Map<Long, Approval> approvalsByShiftId = approvedShiftIds.isEmpty() ? Map.of()
+                : approvalRepository.findAllByShift_IdIn(approvedShiftIds).stream()
+                        .collect(Collectors.toMap(approval -> approval.getShift().getId(), Function.identity()));
+
+        List<ShiftDetailResponse> rows = shifts.stream()
+                .map(shift -> {
+                    Approval approval = approvalsByShiftId.get(shift.getId());
+                    if (shift.getStatus() == ShiftStatus.APPROVED && approval == null) {
+                        throw new ApprovalDataInconsistentException();
+                    }
+                    return ShiftDetailResponse.from(shift, approval);
+                })
+                .toList();
+        return shiftExcelExporter.write(rows);
     }
 
     @Override
