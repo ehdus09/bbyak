@@ -121,8 +121,11 @@ public class ShiftServiceImpl implements ShiftService {
 
     @Override
     @Transactional
-    public void delete(Long id) {
-        Shift shift = shiftRepository.findById(id).orElseThrow(StudentNotFoundException::new);
+    public void delete(Long id, Long userId) {
+        Shift shift = getShift(id);
+        if (!Objects.equals(shift.getUser().getId(), userId)) {
+            throw new InvalidDeleteRequestException();
+        }
         shiftRepository.delete(shift);
     }
 

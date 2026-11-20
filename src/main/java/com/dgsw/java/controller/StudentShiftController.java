@@ -28,8 +28,8 @@ public class StudentShiftController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteShift(@PathVariable("id") Long id) {
-        shiftService.delete(id);
+    public ResponseEntity<Void> deleteShift(@PathVariable("id") Long id, Long userId) {
+        shiftService.delete(id, userId);
         return ResponseEntity.noContent().build();
     }
 

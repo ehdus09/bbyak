@@ -16,4 +16,5 @@ public interface ShiftService {
     void cancelApproval(Long id);
 
     void approve(Long id, Long approverId);
+    void delete(Long id, Long userId);
 }
