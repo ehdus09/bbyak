@@ -3,6 +3,7 @@ package com.dgsw.java.controller;
 import com.dgsw.java.dto.request.ShiftApprovalRequest;
 import com.dgsw.java.dto.response.ShiftDetailResponse;
 import com.dgsw.java.service.ShiftService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.CacheControl;
@@ -55,7 +56,7 @@ public class TeacherShiftController {
     @PostMapping("/{id}/approval")
     public ResponseEntity<Void> approve(
             @PathVariable("id") Long id,
-            @RequestBody ShiftApprovalRequest request
+            @Valid @RequestBody ShiftApprovalRequest request
     ) {
         shiftService.approve(id, request.getApproverId());
         return ResponseEntity.noContent().build();
