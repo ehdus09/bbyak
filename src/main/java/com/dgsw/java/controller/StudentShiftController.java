@@ -1,5 +1,6 @@
 package com.dgsw.java.controller;
 
+import com.dgsw.java.dto.request.ShiftCreateRequest;
 import com.dgsw.java.dto.request.ShiftUpdateRequest;
 import com.dgsw.java.dto.response.ShiftResponse;
 import com.dgsw.java.service.ShiftService;
@@ -20,6 +21,11 @@ public class StudentShiftController {
     public ResponseEntity<List<ShiftResponse>> getMyShifts(@PathVariable("id") Long userId) {
         List<ShiftResponse> myShifts = shiftService.getMyShifts(userId);
         return ResponseEntity.ok(myShifts);
+    }
+
+    @PostMapping
+    public ResponseEntity<ShiftResponse> create(@Valid @RequestBody ShiftCreateRequest request) {
+        return ResponseEntity.ok(shiftService.create(request));
     }
 
     @PutMapping("/{id}")
