@@ -13,4 +13,6 @@ public interface ShiftService {
     ShiftResponse update(Long id, ShiftUpdateRequest request);
     byte[] excelExport(LocalDate requestDate);
     void cancelApproval(Long id);
+
+    void approve(Long id, Long approverId);
 }
