@@ -29,4 +29,8 @@ public class Room {
     public static Room create(@NonNull String name) {
         return new Room(name, false);
     }
+
+    public void markAvailable() {
+        this.inUse = false;
+    }
 }
