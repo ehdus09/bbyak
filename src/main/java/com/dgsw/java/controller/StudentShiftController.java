@@ -16,9 +16,10 @@ import java.util.List;
 public class StudentShiftController {
     private final ShiftService shiftService;
 
-    @GetMapping
-    public ResponseEntity<List<ShiftResponse>> getAllShifts() {
-        return ResponseEntity.ok(shiftService.getAllShifts());
+    @GetMapping("/{id}")
+    public ResponseEntity<List<ShiftResponse>> getMyShifts(@PathVariable("id") Long userId) {
+        List<ShiftResponse> myShifts = shiftService.getMyShifts(userId);
+        return ResponseEntity.ok(myShifts);
     }
 
     @PutMapping("/{id}")
@@ -32,6 +33,7 @@ public class StudentShiftController {
         shiftService.delete(id, userId);
         return ResponseEntity.noContent().build();
     }
+
 
     private void validateRequest(ShiftUpdateRequest request) {
         if (request.getRoomId() == null || request.getRoomId() <= 0) {

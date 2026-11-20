@@ -2,6 +2,7 @@ package com.dgsw.java.controller;
 
 import com.dgsw.java.dto.request.ShiftApprovalRequest;
 import com.dgsw.java.dto.response.ShiftDetailResponse;
+import com.dgsw.java.dto.response.ShiftResponse;
 import com.dgsw.java.service.ShiftService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/teacher/shifts")
@@ -33,6 +35,11 @@ public class TeacherShiftController {
     @GetMapping("/{id}")
     public ResponseEntity<ShiftDetailResponse> getDetail(@PathVariable("id") Long id) {
         return ResponseEntity.ok(shiftService.getDetail(id));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<ShiftResponse>> getAllShifts() {
+        return ResponseEntity.ok(shiftService.getAllShifts());
     }
 
     @GetMapping("/excel-export")

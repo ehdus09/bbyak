@@ -56,6 +56,19 @@ public class ShiftServiceImpl implements ShiftService {
     }
 
     @Override
+    public List<ShiftResponse> getMyShifts(Long userId) {
+        if (userId == null || userId <= 0) {
+            throw new InvalidInputException();
+        }
+        if (!userRepository.existsById(userId)) {
+            throw new StudentNotFoundException();
+        }
+
+        return shiftRepository.findAllByUser_IdOrderByCreatedAtDesc(userId).stream().map(ShiftResponse::from).toList();
+
+    }
+
+    @Override
     public byte[] excelExport(LocalDate requestDate) {
         List<Shift> shifts = shiftRepository.findAllForExport(requestDate.atStartOfDay(), requestDate.plusDays(1).atStartOfDay());
         List<Long> approvedShiftIds = shifts.stream()
