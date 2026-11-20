@@ -89,6 +89,10 @@ public class Shift extends BaseTimeEntity {
         this.status = ShiftStatus.APPROVED;
     }
 
+    public void reject() {
+        this.status = ShiftStatus.REJECTED;
+    }
+
     private void replaceParticipants(List<User> users) {
         List<User> members = new ArrayList<>(users);
         members.addFirst(user);

@@ -68,4 +68,13 @@ public class TeacherShiftController {
         shiftService.approve(id, request.getApproverId());
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/{id}/rejection")
+    public ResponseEntity<Void> reject(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody ShiftApprovalRequest request
+    ) {
+        shiftService.reject(id, request.getApproverId());
+        return ResponseEntity.noContent().build();
+    }
 }
