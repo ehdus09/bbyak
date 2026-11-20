@@ -25,4 +25,10 @@ public class StudentShiftController {
     public ResponseEntity<ShiftResponse> update(@PathVariable("id") Long id, @Valid @RequestBody ShiftUpdateRequest request) {
         return ResponseEntity.ok(shiftService.update(id, request));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteShift(@PathVariable("id") Long id, Long userId) {
+        shiftService.delete(id, userId);
+        return ResponseEntity.noContent().build();
+    }
 }
